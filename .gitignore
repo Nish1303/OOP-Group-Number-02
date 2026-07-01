@@ -1,0 +1,25 @@
+# Maven
+target/
+*.class
+*.jar
+*.war
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.DS_Store
+
+# Spring Boot
+application-local.properties
+application-secret.properties
+
+# Logs
+*.log
+logs/
+
+# OS
+Thumbs.db

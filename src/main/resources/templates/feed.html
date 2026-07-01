@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Home Feed - SocialApp</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container">
+    <div class="card">
+        <form th:action="@{/posts}" th:object="${postDto}" method="post">
+            <div class="form-group">
+                <label for="content">What's on your mind, <span th:text="${currentUser.firstName}"></span>?</label>
+                <textarea id="content" th:field="*{content}" placeholder="Share something..." maxlength="2000"></textarea>
+                <div class="error-text" th:if="${#fields.hasErrors('content')}" th:errors="*{content}"></div>
+            </div>
+            <button type="submit" class="btn">Post</button>
+        </form>
+    </div>
+
+    <div th:if="${#lists.isEmpty(posts)}" class="empty-state">
+        No posts yet. Add a friend or create your first post!
+    </div>
+
+    <div class="card" th:each="post : ${posts}" th:id="'post-' + ${post.id}">
+        <a th:href="@{'/profile/' + ${post.authorId}}" class="post-author link"
+           style="display:inline-block; text-decoration:none;"
+           th:text="${post.authorName}"></a>
+        <div class="post-meta" th:text="${#temporals.format(post.createdAt, 'dd MMM yyyy, HH:mm')}"></div>
+        <div class="post-content" th:text="${post.content}"></div>
+        <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+            <button class="like-btn"
+                    th:classappend="${post.likedByCurrentUser} ? 'liked' : ''"
+                    th:onclick="'toggleLike(' + ${post.id} + ')'">
+                <span class="like-icon" th:text="${post.likedByCurrentUser} ? '♥' : '♡'"></span>
+                <span class="like-count" th:text="${post.likeCount}"></span>
+                <span>Like</span>
+            </button>
+            <a th:href="@{'/posts/' + ${post.id}}" class="link" style="font-size:0.85rem;">
+                💬 Comments
+            </a>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/likes.js}"></script>
+</body>
+</html>
