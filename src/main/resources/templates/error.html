@@ -1,19 +1,16 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <title>Error - SocialApp</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <th:block th:replace="~{fragments/layout :: head('Error')}"></th:block>
 </head>
-<body>
-<div th:replace="~{fragments/navbar :: navbar}"></div>
-
-<div class="container" style="text-align:center; padding-top: 3rem;">
-    <h2>Something went wrong</h2>
-    <div class="alert alert-error" style="display:inline-block;"
-         th:text="${errorMessage} ?: 'An unexpected error occurred. Please try again.'"></div>
-    <br><br>
-    <a th:href="@{/feed}" class="btn">Back to Home Feed</a>
-</div>
+<body class="auth-body">
+<main class="auth-card">
+    <h1 class="brand brand-lg">Kelani<span>Connect</span></h1>
+    <div class="alert alert-error"
+         th:text="${message} ?: 'Something went wrong. Please try again.'">
+        Something went wrong.
+    </div>
+    <a th:href="@{/feed}" class="btn btn-primary btn-block">Back to home</a>
+</main>
 </body>
 </html>

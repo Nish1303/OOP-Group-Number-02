@@ -1,25 +1,21 @@
 # Maven
 target/
-*.class
-*.jar
-*.war
 
-# IDE
+# IDE files
 .idea/
 *.iml
-*.ipr
-*.iws
 .vscode/
+.settings/
+.project
+.classpath
 *.swp
-*.DS_Store
 
-# Spring Boot
-application-local.properties
-application-secret.properties
+# OS files
+.DS_Store
+Thumbs.db
 
 # Logs
 *.log
-logs/
 
-# OS
-Thumbs.db
+# Sensitive local configuration (keep credentials out of the repo)
+src/main/resources/application-local.properties

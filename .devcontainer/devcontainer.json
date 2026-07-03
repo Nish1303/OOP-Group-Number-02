@@ -1,0 +1,14 @@
+{
+  "name": "social-media-app",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspace",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "17",
+      "installMaven": true
+    }
+  },
+  "forwardPorts": [8080, 3306],
+  "postAttachCommand": "echo 'Run the app with: mvn spring-boot:run -Dspring-boot.run.profiles=codespaces'"
+}

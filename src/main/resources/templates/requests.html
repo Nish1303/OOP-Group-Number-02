@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Friend Requests')}"></th:block>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('requests')}"></nav>
+
+<main class="container">
+    <h1 class="page-title">Friend requests</h1>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <section class="card">
+        <h2>Incoming</h2>
+        <p th:if="${#lists.isEmpty(incoming)}" class="muted">No incoming requests.</p>
+        <ul class="request-list">
+            <li class="request-row" th:each="req : ${incoming}">
+                <div class="user-info">
+                    <span class="user-name" th:text="${req.sender.fullName}">Sender</span>
+                    <span class="user-email" th:text="${req.sender.email}">email</span>
+                </div>
+                <div class="request-actions">
+                    <form th:action="@{'/friends/accept/' + ${req.id}}" method="post" class="inline-form">
+                        <button type="submit" class="btn btn-primary btn-sm">Accept</button>
+                    </form>
+                    <form th:action="@{'/friends/decline/' + ${req.id}}" method="post" class="inline-form">
+                        <button type="submit" class="btn btn-outline btn-sm">Decline</button>
+                    </form>
+                </div>
+            </li>
+        </ul>
+    </section>
+
+    <section class="card">
+        <h2>Outgoing</h2>
+        <p th:if="${#lists.isEmpty(outgoing)}" class="muted">No outgoing requests.</p>
+        <ul class="request-list">
+            <li class="request-row" th:each="req : ${outgoing}">
+                <div class="user-info">
+                    <span class="user-name" th:text="${req.receiver.fullName}">Receiver</span>
+                    <span class="user-email" th:text="${req.receiver.email}">email</span>
+                </div>
+                <span class="badge">Pending</span>
+            </li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>
