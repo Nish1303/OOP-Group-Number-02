@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Post - SocialApp</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .comment-block { padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+        .comment-block:last-child { border-bottom: none; }
+        .comment-author { font-weight: 600; font-size: 0.9rem; }
+        .comment-meta  { color: var(--muted); font-size: 0.78rem; }
+        .comment-body  { margin: 0.25rem 0 0.35rem; font-size: 0.92rem; }
+        .delete-btn    { font-size: 0.78rem; color: var(--danger); background:none;
+                         border:none; cursor:pointer; padding:0; }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container">
+    <a th:href="@{/feed}" class="link" style="font-size:0.9rem;">← Back to feed</a>
+
+    <!-- Post card -->
+    <div class="card" style="margin-top:1rem;" th:id="'post-' + ${post.id}">
+        <div class="post-author" th:text="${post.author.fullName}"></div>
+        <div class="post-meta" th:text="${#temporals.format(post.createdAt, 'dd MMM yyyy, HH:mm')}"></div>
+        <div class="post-content" th:text="${post.content}"></div>
+        <button class="like-btn"
+                th:classappend="${likedByCurrentUser} ? 'liked' : ''"
+                th:onclick="'toggleLike(' + ${post.id} + ')'">
+            <span class="like-icon" th:text="${likedByCurrentUser} ? '♥' : '♡'"></span>
+            <span class="like-count" th:text="${likeCount}"></span>
+            <span>Like</span>
+        </button>
+    </div>
+
+    <!-- Comments -->
+    <div class="card">
+        <h3 style="margin-top:0;">Comments
+            <span class="badge" th:text="${#lists.size(comments)}"></span>
+        </h3>
+
+        <div th:if="${#lists.isEmpty(comments)}" class="empty-state" style="padding:0.5rem 0;">
+            No comments yet. Be the first!
+        </div>
+
+        <div class="comment-block" th:each="c : ${comments}">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                <div>
+                    <span class="comment-author" th:text="${c.author.fullName}"></span>
+                    <span class="comment-meta" style="margin-left:0.5rem;"
+                          th:text="${#temporals.format(c.createdAt, 'dd MMM yyyy, HH:mm')}"></span>
+                    <div class="comment-body" th:text="${c.content}"></div>
+                </div>
+                <!-- Only show delete button for comment's own author -->
+                <form th:if="${c.author.id == currentUser.id}"
+                      th:action="@{'/comments/' + ${c.id} + '/delete'}" method="post">
+                    <input type="hidden" name="postId" th:value="${post.id}">
+                    <button type="submit" class="delete-btn"
+                            onclick="return confirm('Delete this comment?')">✕ Delete</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Add comment form -->
+        <form th:action="@{'/posts/' + ${post.id} + '/comments'}"
+              th:object="${commentDto}" method="post" style="margin-top:1rem;">
+            <div class="form-group" style="margin-bottom:0.5rem;">
+                <textarea th:field="*{content}" placeholder="Write a comment…"
+                          rows="2" maxlength="1000" style="min-height:60px;"></textarea>
+                <div class="error-text" th:if="${#fields.hasErrors('content')}"
+                     th:errors="*{content}"></div>
+            </div>
+            <button type="submit" class="btn btn-sm">Comment</button>
+        </form>
+    </div>
+</div>
+
+<script th:src="@{/js/likes.js}"></script>
+</body>
+</html>

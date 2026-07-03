@@ -1,26 +1,74 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <th:block th:replace="~{fragments/layout :: head('Friends')}"></th:block>
+    <meta charset="UTF-8">
+    <title>Friends - SocialApp</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<nav th:replace="~{fragments/layout :: navbar('friends')}"></nav>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
 
-<main class="container">
-    <h1 class="page-title">Your friends</h1>
+<div class="container">
+    <h2>Friends</h2>
 
-    <div th:if="${#lists.isEmpty(friends)}" class="card empty-state">
-        <p>You have no friends yet. Head over to the <a th:href="@{/users}">People</a> page to send some requests.</p>
+    <!-- Incoming Requests -->
+    <div class="card">
+        <h3 style="margin-top:0;">Incoming Requests
+            <span class="badge" th:text="${#lists.size(incoming)}"></span>
+        </h3>
+        <div th:if="${#lists.isEmpty(incoming)}" class="empty-state" style="padding:0.75rem 0;">
+            No pending incoming requests.
+        </div>
+        <div class="user-row" th:each="req : ${incoming}">
+            <div>
+                <div class="post-author" th:text="${req.sender.fullName}"></div>
+                <div class="post-meta" th:text="${req.sender.email}"></div>
+            </div>
+            <div style="display:flex; gap:0.5rem;">
+                <form th:action="@{'/friends/requests/' + ${req.id} + '/accept'}" method="post">
+                    <button type="submit" class="btn btn-sm btn-success">Accept</button>
+                </form>
+                <form th:action="@{'/friends/requests/' + ${req.id} + '/decline'}" method="post">
+                    <button type="submit" class="btn btn-sm btn-danger">Decline</button>
+                </form>
+            </div>
+        </div>
     </div>
 
-    <ul class="user-list">
-        <li class="card user-row" th:each="friend : ${friends}">
-            <div class="user-info">
-                <span class="user-name" th:text="${friend.fullName}">Name</span>
-                <span class="user-email" th:text="${friend.email}">email</span>
+    <!-- Outgoing Requests -->
+    <div class="card">
+        <h3 style="margin-top:0;">Outgoing Requests
+            <span class="badge" th:text="${#lists.size(outgoing)}"></span>
+        </h3>
+        <div th:if="${#lists.isEmpty(outgoing)}" class="empty-state" style="padding:0.75rem 0;">
+            No pending outgoing requests.
+        </div>
+        <div class="user-row" th:each="req : ${outgoing}">
+            <div>
+                <div class="post-author" th:text="${req.receiver.fullName}"></div>
+                <div class="post-meta" th:text="${req.receiver.email}"></div>
             </div>
-        </li>
-    </ul>
-</main>
+            <span class="badge">Pending</span>
+        </div>
+    </div>
+
+    <!-- Friends List -->
+    <div class="card">
+        <h3 style="margin-top:0;">Your Friends
+            <span class="badge" th:text="${#lists.size(friends)}"></span>
+        </h3>
+        <div th:if="${#lists.isEmpty(friends)}" class="empty-state" style="padding:0.75rem 0;">
+            You haven't connected with anyone yet. Visit the
+            <a th:href="@{/directory}" class="link">Directory</a> to find people.
+        </div>
+        <div class="user-row" th:each="fr : ${friends}">
+            <div th:with="friend=${fr.sender.id == currentUserId ? fr.receiver : fr.sender}">
+                <div class="post-author" th:text="${friend.fullName}"></div>
+                <div class="post-meta" th:text="${friend.email}"></div>
+            </div>
+            <span class="badge" style="background:#dcfce7; color:#166534;">Friends</span>
+        </div>
+    </div>
+</div>
 </body>
 </html>

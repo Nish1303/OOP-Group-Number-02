@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>User Directory - SocialApp</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container">
+    <h2>User Directory</h2>
+
+    <form th:action="@{/directory}" method="get" style="margin-bottom: 1rem; display:flex; gap:0.5rem;">
+        <input type="text" name="q" th:value="${query}" placeholder="Search by name or email" style="flex:1;">
+        <button type="submit" class="btn">Search</button>
+    </form>
+
+    <div th:if="${users.empty}" class="empty-state">No users found.</div>
+
+    <div class="card" th:unless="${users.empty}">
+        <div class="user-row" th:each="u : ${users.content}">
+            <div>
+                <div class="post-author" th:text="${u.fullName}"></div>
+                <div class="post-meta" th:text="${u.email}"></div>
+            </div>
+            <div>
+                <span th:if="${relationshipStatuses.get(u.id)} == 'FRIENDS'" class="badge">Friends</span>
+                <span th:if="${relationshipStatuses.get(u.id)} == 'REQUEST_SENT'" class="badge">Request Sent</span>
+                <span th:if="${relationshipStatuses.get(u.id)} == 'REQUEST_RECEIVED'" class="badge">Respond on Friends page</span>
+                <form th:if="${relationshipStatuses.get(u.id)} == 'NONE'"
+                      th:action="@{'/friends/request/' + ${u.id}}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-sm">Add Friend</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="pagination" th:if="${users.totalPages > 1}">
+        <a th:each="i : ${#numbers.sequence(0, users.totalPages - 1)}"
+           th:href="@{/directory(page=${i}, q=${query})}"
+           th:text="${i + 1}"
+           th:classappend="${i == users.number} ? 'btn btn-sm' : 'btn btn-sm btn-secondary'"
+           style="text-decoration:none;"></a>
+    </div>
+</div>
+</body>
+</html>
